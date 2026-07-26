@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bureau of Misplaced Things</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--board:#1c1a17;
+--folder:#d9c79c;
+--card:#f3ead2;
+--ink:#241f1a;
+--missing:#9c2b23;
+--found:#1f6b4a;
+--brass:#c9a227;
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+min-height:100vh;
+font-family:'Special Elite',monospace;
+background:
+radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.04),transparent 50%),
+repeating-linear-gradient(115deg,rgba(0,0,0,.15) 0 2px,transparent 2px 6px),
+var(--board);
+color:var(--ink);
+}
+
+header{
+text-align:center;
+padding:50px 20px 10px;
+}
+
+header h1{
+font-family:'Bebas Neue',sans-serif;
+font-size:clamp(2.5rem,7vw,4.5rem);
+letter-spacing:6px;
+color:var(--folder);
+margin:0;
+border-bottom:3px dashed rgba(255,255,255,.2);
+display:inline-block;
+padding-bottom:8px;
+}
+
+header p{
+color:#a99873;
+margin-top:12px;
+}
+
+#typed::after{
+content:"▌";
+animation:blink 1s step-end infinite;
+}
+
+@keyframes blink{
+50%{opacity:0;}
+}
+
+.folder{
+max-width:760px;
+margin:35px auto;
+background:var(--folder);
+padding:25px;
+border-radius:3px 10px 3px 3px;
+position:relative;
+box-shadow:0 12px 30px rgba(0,0,0,.5);
+}
+
+.folder:before{
+content:"CASE INTAKE";
+position:absolute;
+top:-22px;
+left:25px;
+background:var(--folder);
+padding:5px 15px;
+font-family:'Bebas Neue';
+letter-spacing:2px;
+}
+
+.row{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.row>*{
+flex:1 1 160px;
+}
+
+input,
+textarea,
+select{
+
+font-family:'Special Elite';
+padding:10px;
+border:1px solid #a5905f;
+background:white;
+
+}
+
+textarea{
+width:100%;
+resize:vertical;
+min-height:70px;
+}
+
+button{
+
+font-family:'Bebas Neue';
+letter-spacing:2px;
+background:#222;
+color:#fff;
+border:none;
+padding:10px 22px;
+cursor:pointer;
+
+}
+
+button:hover{
+background:black;
+}
+
+.controls{
+
+max-width:760px;
+margin:auto auto 25px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+justify-content:space-between;
+
+}
+
+.controls input{
+
+flex:1;
+padding:10px;
+background:#2b2823;
+color:white;
+border:1px solid #444;
+
+}
+
+.tabs button{
+
+background:transparent;
+border:2px solid var(--folder);
+color:var(--folder);
+
+}
+
+.tabs button.active{
+
+background:var(--folder);
+color:black;
+
+}
+
+#board{
+
+max-width:1000px;
+margin:auto;
+padding:20px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:30px;
+
+}
+
+.card{
+
+position:relative;
+background:var(--card);
+padding:18px;
+box-shadow:0 8px 20px rgba(0,0,0,.45);
+transition:.25s;
+transform:rotate(var(--tilt));
+
+}
+
+.card:hover{
+
+transform:rotate(0deg) scale(1.04);
+
+}
+
+.clip{
+
+position:absolute;
+top:-14px;
+left:16px;
+width:22px;
+height:38px;
+border:4px solid var(--brass);
+border-bottom:none;
+border-radius:10px 10px 0 0;
+transform:rotate(-8deg);
+
+}
+
+.stamp{
+
+position:absolute;
+top:14px;
+right:-8px;
+padding:4px 12px;
+font-family:'Bebas Neue';
+font-size:22px;
+transform:rotate(-14deg);
+border:3px solid var(--missing);
+color:var(--missing);
+
+}
+
+.card.found .stamp{
+
+border-color:var(--found);
+color:var(--found);
+
+}
+
+.case-no{
+
+font-size:12px;
+opacity:.6;
+
+}
+
+.card h3{
+
+margin:10px 0;
+
+}
+
+.card p{
+
+font-size:14px;
+line-height:1.5;
+
+}
+
+.meta{
+
+margin-top:10px;
+padding-top:8px;
+border-top:1px dashed #999;
+font-size:13px;
+
+}
+
+.actions{
+
+margin-top:12px;
+display:flex;
+gap:8px;
+
+}
+
+.actions button{
+
+flex:1;
+padding:8px;
+font-family:'Special Elite';
+font-size:12px;
+
+}
+
+.actions button:first-child{
+
+background:#1f6b4a;
+
+}
+
+.actions button:last-child{
+
+background:#9c2b23;
+
+}
+
+footer{
+
+text-align:center;
+padding:40px;
+color:#a99873;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1 id="typed"></h1>
+
+<p>every case gets a number. every notice gets a pin.</p>
+
+</header>
+
+<section class="folder">
+
+<div class="row">
+
+<select id="type">
+
+<option value="missing">Reporting a Loss</option>
+
+<option value="found">Reporting a Find</option>
+
+</select>
+
+<input id="item" placeholder="Item description">
+
+<input id="place" placeholder="Last seen / found at">
+
+</div>
+
+<div class="row">
+
+<textarea id="desc" placeholder="Notes for the file..."></textarea>
+
+</div>
+
+<div class="row">
+
+<input id="contact" placeholder="How to reach you">
+
+<button onclick="fileCase()">FILE THE CASE</button>
+
+</div>
+
+</section>
+
+<div class="controls">
+
+<input id="search" placeholder="🔎 Search archive..." oninput="render()">
+
+<div class="tabs">
+
+<button class="active" onclick="setF('all',this)">ALL</button>
+
+<button onclick="setF('missing',this)">MISSING</button>
+
+<button onclick="setF('found',this)">FOUND</button>
+
+</div>
+
+</div>
+
+<div id="board"></div>
+
+<footer>
+
+BUREAU OF MISPLACED THINGS — est. today, closes nothing until it's solved.
+
+</footer>
+
+<script>
+
+let cases = JSON.parse(localStorage.getItem("cases")) || [
+
+{
+type:"missing",
+item:"Silver Wristwatch",
+place:"Library, 2nd floor",
+desc:'Engraved initials "R.K." on the back.',
+contact:"rk.watch@mail.com"
+},
+
+{
+type:"found",
+item:"Set of Keys",
+place:"Parking Lot B",
+desc:"Small red elephant charm on the ring.",
+contact:"+91 90000 11122"
+},
+
+{
+type:"missing",
+item:"Black Umbrella",
+place:"Cafeteria",
+desc:"Bent handle, navy blue lining.",
+contact:"umbrella.guy@mail.com"
+}
+
+];
+
+function saveCases(){
+
+localStorage.setItem("cases",JSON.stringify(cases));
+
+}
+
+let filter="all";
+
+const title="BUREAU OF MISPLACED THINGS";
+
+let i=0;
+
+(function type(){
+
+if(i<=title.length){
+
+document.getElementById("typed").textContent=title.slice(0,i);
+
+i++;
+
+setTimeout(type,55);
+
+}
+
+})();
+
+function setF(f,btn){
+
+filter=f;
+
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+
+btn.classList.add("active");
+
+render();
+
+}
+
+function fileCase(){
+
+const item=document.getElementById("item").value.trim();
+
+const place=document.getElementById("place").value.trim();
+
+const desc=document.getElementById("desc").value.trim();
+
+const contact=document.getElementById("contact").value.trim();
+
+const type=document.getElementById("type").value;
+
+if(!item||!contact){
+
+alert("Item and Contact are required.");
+
+return;
+
+}
+
+cases.unshift({
+
+type,
+item,
+place,
+desc,
+contact
+
+});
+
+saveCases();
+
+document.getElementById("item").value="";
+document.getElementById("place").value="";
+document.getElementById("desc").value="";
+document.getElementById("contact").value="";
+
+render();
+
+}
+
+function deleteCase(index){
+
+if(confirm("Delete this case?")){
+
+cases.splice(index,1);
+
+saveCases();
+
+render();
+
+}
+
+}
+
+function editCase(index){
+
+const c=cases[index];
+
+document.getElementById("type").value=c.type;
+document.getElementById("item").value=c.item;
+document.getElementById("place").value=c.place;
+document.getElementById("desc").value=c.desc;
+document.getElementById("contact").value=c.contact;
+
+cases.splice(index,1);
+
+saveCases();
+
+render();
+
+}
+
+function render(){
+
+const q=document.getElementById("search").value.toLowerCase();
+
+const board=document.getElementById("board");
+
+board.innerHTML="";
+
+cases
+
+.filter(c=>filter==="all"||c.type===filter)
+
+.filter(c=>
+
+(c.item+c.place+c.desc+c.contact).toLowerCase().includes(q)
+
+)
+
+.forEach((c,index)=>{
+
+const card=document.createElement("div");
+
+const tilt=(Math.random()*6-3).toFixed(1)+"deg";
+
+card.className="card "+c.type;
+
+card.style.setProperty("--tilt",tilt);
+
+const num=String(index+1).padStart(4,"0");card.innerHTML=`
+
+<div class="clip"></div>
+
+<div class="stamp">
+${c.type==="missing"?"MISSING":"FOUND"}
+</div>
+
+<div class="case-no">
+CASE NO. ${num}
+</div>
+
+<h3>${c.item}</h3>
+
+<p>
+${c.desc || "No further notes on file."}
+</p>
+
+<div class="meta">
+
+📍 ${c.place || "Unknown"}
+
+<br><br>
+
+✎ ${c.contact}
+
+</div>
+
+<div class="actions">
+
+<button onclick="editCase(${index})">
+
+✏ Edit
+
+</button>
+
+<button onclick="deleteCase(${index})">
+
+🗑 Delete
+
+</button>
+
+</div>
+
+`;
+
+board.appendChild(card);
+
+});
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
