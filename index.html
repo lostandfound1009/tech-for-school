@@ -313,30 +313,29 @@ color:#a99873;
 <div class="row">
 
 <select id="type">
-
+<option value="">Select Report Type *</option>
 <option value="missing">Reporting a Loss</option>
-
 <option value="found">Reporting a Find</option>
-
 </select>
 
-<input id="item" placeholder="Item description">
+<input id="item" placeholder="Item description *" required>
 
-<input id="place" placeholder="Last seen / found at">
-
-</div>
-
-<div class="row">
-
-<textarea id="desc" placeholder="Notes for the file..."></textarea>
+<input id="place" placeholder="Last seen / found at *" required>
 
 </div>
 
 <div class="row">
 
-<input id="contact" placeholder="How to reach you">
+<textarea id="desc" placeholder="Notes for the file... *" required></textarea>
+
+</div>
+
+<div class="row">
+
+<input id="contact" placeholder="How to reach you *" required>
 
 <button onclick="fileCase()">FILE THE CASE</button>
+<p id="errorMsg" style="color:#9c2b23;font-weight:bold;margin-top:10px;"></p>
 
 </div>
 
@@ -446,13 +445,13 @@ const contact=document.getElementById("contact").value.trim();
 
 const type=document.getElementById("type").value;
 
-if(!item||!contact){
+const error=document.getElementById("errorMsg");
 
-alert("Item and Contact are required.");
-
+if(type===""||item===""||place===""||desc===""||contact===""){
+error.textContent="⚠ Please fill in all required fields.";
 return;
-
 }
+error.textContent="";
 
 cases.unshift({
 
