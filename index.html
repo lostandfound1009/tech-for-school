@@ -367,7 +367,7 @@ BUREAU OF MISPLACED THINGS — est. today, closes nothing until it's solved.
 
 <script>
 
-let cases = JSON.parse(localStorage.getItem("cases")) || [
+const DEFAULT_CASES = [
 
 {
 type:"missing",
@@ -395,13 +395,53 @@ contact:"umbrella.guy@mail.com"
 
 ];
 
-function saveCases(){
+let cases = [];
+let filter="all";
+let loaded=false;
 
-localStorage.setItem("cases",JSON.stringify(cases));
+async function loadCases(){
+
+try{
+
+const result = await window.storage.get("cases", true);
+
+cases = result ? JSON.parse(result.value) : DEFAULT_CASES;
+
+}catch(err){
+
+console.log("No archive yet, starting fresh:",err);
+
+cases = DEFAULT_CASES;
+
+await saveCases();
 
 }
 
-let filter="all";
+loaded=true;
+
+render();
+
+}
+
+async function saveCases(){
+
+try{
+
+const result = await window.storage.set("cases", JSON.stringify(cases), true);
+
+if(!result){
+
+console.error("Storage save failed");
+
+}
+
+}catch(err){
+
+console.error("Storage save error:",err);
+
+}
+
+}
 
 const title="BUREAU OF MISPLACED THINGS";
 
@@ -433,7 +473,7 @@ render();
 
 }
 
-function fileCase(){
+async function fileCase(){
 
 const item=document.getElementById("item").value.trim();
 
@@ -446,6 +486,8 @@ const contact=document.getElementById("contact").value.trim();
 const type=document.getElementById("type").value;
 
 const error=document.getElementById("errorMsg");
+
+const btn=document.querySelector('button[onclick="fileCase()"]');
 
 if(type===""||item===""||place===""||desc===""||contact===""){
 error.textContent="⚠ Please fill in all required fields.";
@@ -463,24 +505,29 @@ contact
 
 });
 
-saveCases();
+if(btn){btn.disabled=true;btn.textContent="FILING...";}
+
+await saveCases();
+
+if(btn){btn.disabled=false;btn.textContent="FILE THE CASE";}
 
 document.getElementById("item").value="";
 document.getElementById("place").value="";
 document.getElementById("desc").value="";
 document.getElementById("contact").value="";
+document.getElementById("type").value="";
 
 render();
 
 }
 
-function deleteCase(index){
+async function deleteCase(index){
 
 if(confirm("Delete this case?")){
 
 cases.splice(index,1);
 
-saveCases();
+await saveCases();
 
 render();
 
@@ -488,7 +535,7 @@ render();
 
 }
 
-function editCase(index){
+async function editCase(index){
 
 const c=cases[index];
 
@@ -500,7 +547,7 @@ document.getElementById("contact").value=c.contact;
 
 cases.splice(index,1);
 
-saveCases();
+await saveCases();
 
 render();
 
@@ -513,6 +560,14 @@ const q=document.getElementById("search").value.toLowerCase();
 const board=document.getElementById("board");
 
 board.innerHTML="";
+
+if(!loaded){
+
+board.innerHTML='<p style="color:#a99873;text-align:center;grid-column:1/-1;">Loading the archive...</p>';
+
+return;
+
+}
 
 cases
 
@@ -586,7 +641,7 @@ board.appendChild(card);
 
 }
 
-render();
+loadCases();
 
 </script>
 
